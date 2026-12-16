@@ -79,6 +79,9 @@ fun AdministrationWorkspace(
     var groupType by remember { mutableStateOf("class") }
     var announcementTitle by remember { mutableStateOf("") }
     var announcementBody by remember { mutableStateOf("") }
+    var newInstitutionName by remember { mutableStateOf("") }
+    var newInstitutionType by remember { mutableStateOf("school") }
+    var newInstitutionCountry by remember { mutableStateOf("ZW") }
 
     suspend fun reload(institutionId: String) {
         members = repository.loadMembers(session, institutionId)
