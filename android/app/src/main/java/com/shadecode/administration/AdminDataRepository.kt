@@ -41,6 +41,20 @@ data class DirectoryCandidate(
 class AdminDataRepository(context: Context) {
     private val api = SupabaseRepository(context.applicationContext)
 
+
+    suspend fun createInstitution(name: String, type: String, countryCode: String): String {
+        val raw = api.http(
+            "/rest/v1/rpc/create_school_institution",
+            "POST",
+            JSONObject()
+                .put("p_name", name.trim())
+                .put("p_institution_type", type)
+                .put("p_country_code", countryCode.trim().uppercase().ifBlank { JSONObject.NULL }),
+            BuildConfig.SUPABASE_PUBLISHABLE_KEY
+        )
+        return JSONTokener(raw).nextValue().toString().trim('"')
+    }
+
     suspend fun loadMembers(session: UserSession, institutionId: String): List<AdminMember> {
         val rows = JSONArray(api.http(
             "/rest/v1/rpc/list_authorized_institution_members",
