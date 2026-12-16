@@ -1,4 +1,4 @@
-package com.shadecode.administration__
+package com.shadecode.administration
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
