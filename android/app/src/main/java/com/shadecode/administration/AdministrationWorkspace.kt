@@ -254,9 +254,7 @@ fun AdministrationWorkspace(
             }
         }
     }
-    
-    
-            }
+
 @Composable
 private fun PeopleTab(
     members: List<AdminMember>,
