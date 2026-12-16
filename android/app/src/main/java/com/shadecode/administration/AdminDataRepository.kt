@@ -6,6 +6,16 @@ import org.json.JSONObject
 import org.json.JSONTokener
 import java.net.URLEncoder
 
+data class SchoolAnnouncement(
+    val id: String,
+    val groupId: String?,
+    val title: String,
+    val body: String,
+    val priority: String,
+    val publishedAt: String?,
+    val authorId: String
+)
+
 data class AdminMember(
     val userId: String,
     val role: String,
