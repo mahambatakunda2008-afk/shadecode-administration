@@ -133,121 +133,130 @@ fun AdministrationWorkspace(
             }
 
             if (error != null) Text(error!!, color = Color(0xFFB91C1C), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-            TabRow(selectedTabIndex = tab, modifier = Modifier.padding(top = 12.dp)) {
-                listOf("People", "Groups", "Announcements").forEachIndexed { index, label ->
-                    Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
-                }
-            }
-
-            if (loading) {
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    CircularProgressIndicator(color = AdminAccent)
-                    Text("Loading institution", color = AdminMuted, modifier = Modifier.padding(top = 12.dp))
-                }
+            if (institutions.isEmpty()) {
+                EmptyAdminPanel(
+                    "No institution access yet",
+                    "Your account is signed in, but it has not been assigned an active school administrator or staff membership. A Shadecode platform administrator must provision your institution access. This app will not grant itself school-wide privileges."
+                )
             } else {
-                when (tab) {
-                    0 -> PeopleTab(
-                        members = members,
-                        query = directoryQuery,
-                        onQuery = { directoryQuery = it },
-                        candidates = candidates,
-                        selectedRole = selectedRole,
-                        onRole = { selectedRole = it },
-                        canManage = canManage,
-                        busy = busy,
-                        onSearch = {
-                            val id = selectedInstitutionId ?: return@PeopleTab
-                            scope.launch {
-                                busy = true
-                                error = null
-                                try { candidates = repository.searchDirectory(session, id, directoryQuery) }
-                                catch (e: Exception) { error = e.message ?: "Directory search failed." }
-                                finally { busy = false }
+                TabRow(selectedTabIndex = tab, modifier = Modifier.padding(top = 12.dp)) {
+                    listOf("People", "Groups", "Announcements").forEachIndexed { index, label ->
+                        Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
+                    }
+                }
+    
+                if (loading) {
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        CircularProgressIndicator(color = AdminAccent)
+                        Text("Loading institution", color = AdminMuted, modifier = Modifier.padding(top = 12.dp))
+                    }
+                } else {
+                    when (tab) {
+                        0 -> PeopleTab(
+                            members = members,
+                            query = directoryQuery,
+                            onQuery = { directoryQuery = it },
+                            candidates = candidates,
+                            selectedRole = selectedRole,
+                            onRole = { selectedRole = it },
+                            canManage = canManage,
+                            busy = busy,
+                            onSearch = {
+                                val id = selectedInstitutionId ?: return@PeopleTab
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    try { candidates = repository.searchDirectory(session, id, directoryQuery) }
+                                    catch (e: Exception) { error = e.message ?: "Directory search failed." }
+                                    finally { busy = false }
+                                }
+                            },
+                            onAdd = { candidate ->
+                                val id = selectedInstitutionId ?: return@PeopleTab
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    try {
+                                        repository.addInstitutionMember(session, id, candidate.userId, selectedRole)
+                                        candidates = candidates.filterNot { it.userId == candidate.userId }
+                                        reload(id)
+                                    } catch (e: Exception) { error = e.message ?: "Could not add member." }
+                                    finally { busy = false }
+                                }
                             }
-                        },
-                        onAdd = { candidate ->
-                            val id = selectedInstitutionId ?: return@PeopleTab
-                            scope.launch {
-                                busy = true
-                                error = null
-                                try {
-                                    repository.addInstitutionMember(session, id, candidate.userId, selectedRole)
-                                    candidates = candidates.filterNot { it.userId == candidate.userId }
-                                    reload(id)
-                                } catch (e: Exception) { error = e.message ?: "Could not add member." }
-                                finally { busy = false }
+                        )
+                        1 -> GroupsTab(
+                            groups = groups,
+                            selectedGroupId = selectedGroupId,
+                            onSelectGroup = { selectedGroupId = it },
+                            groupMembers = groupMembers,
+                            institutionMembers = members.filter { it.status == "active" },
+                            groupName = groupName,
+                            onGroupName = { groupName = it },
+                            groupType = groupType,
+                            onGroupType = { groupType = it },
+                            canManage = canManage,
+                            busy = busy,
+                            onCreateGroup = {
+                                val id = selectedInstitutionId ?: return@GroupsTab
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    try {
+                                        val newId = repository.createGroup(session, id, groupName, groupType)
+                                        groupName = ""
+                                        reload(id)
+                                        selectedGroupId = newId
+                                    } catch (e: Exception) { error = e.message ?: "Could not create group." }
+                                    finally { busy = false }
+                                }
+                            },
+                            onAddToGroup = { member ->
+                                val id = selectedInstitutionId ?: return@GroupsTab
+                                val groupId = selectedGroupId ?: return@GroupsTab
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    try {
+                                        repository.addGroupMember(session, id, groupId, member)
+                                        groupMembers = repository.loadGroupMembers(session, groupId)
+                                    } catch (e: Exception) { error = e.message ?: "Could not add member to group." }
+                                    finally { busy = false }
+                                }
                             }
-                        }
-                    )
-                    1 -> GroupsTab(
-                        groups = groups,
-                        selectedGroupId = selectedGroupId,
-                        onSelectGroup = { selectedGroupId = it },
-                        groupMembers = groupMembers,
-                        institutionMembers = members.filter { it.status == "active" },
-                        groupName = groupName,
-                        onGroupName = { groupName = it },
-                        groupType = groupType,
-                        onGroupType = { groupType = it },
-                        canManage = canManage,
-                        busy = busy,
-                        onCreateGroup = {
-                            val id = selectedInstitutionId ?: return@GroupsTab
-                            scope.launch {
-                                busy = true
-                                error = null
-                                try {
-                                    val newId = repository.createGroup(session, id, groupName, groupType)
-                                    groupName = ""
-                                    reload(id)
-                                    selectedGroupId = newId
-                                } catch (e: Exception) { error = e.message ?: "Could not create group." }
-                                finally { busy = false }
+                        )
+                        else -> AnnouncementsAdminTab(
+                            announcements = announcements,
+                            title = announcementTitle,
+                            onTitle = { announcementTitle = it },
+                            body = announcementBody,
+                            onBody = { announcementBody = it },
+                            canPublish = canPublish,
+                            busy = busy,
+                            onPublish = {
+                                val id = selectedInstitutionId ?: return@AnnouncementsAdminTab
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    try {
+                                        repository.publishAnnouncement(session, id, announcementTitle, announcementBody)
+                                        announcementTitle = ""
+                                        announcementBody = ""
+                                        announcements = repository.loadAnnouncements(session, id)
+                                    } catch (e: Exception) { error = e.message ?: "Could not publish announcement." }
+                                    finally { busy = false }
+                                }
                             }
-                        },
-                        onAddToGroup = { member ->
-                            val id = selectedInstitutionId ?: return@GroupsTab
-                            val groupId = selectedGroupId ?: return@GroupsTab
-                            scope.launch {
-                                busy = true
-                                error = null
-                                try {
-                                    repository.addGroupMember(session, id, groupId, member)
-                                    groupMembers = repository.loadGroupMembers(session, groupId)
-                                } catch (e: Exception) { error = e.message ?: "Could not add member to group." }
-                                finally { busy = false }
-                            }
-                        }
-                    )
-                    else -> AnnouncementsAdminTab(
-                        announcements = announcements,
-                        title = announcementTitle,
-                        onTitle = { announcementTitle = it },
-                        body = announcementBody,
-                        onBody = { announcementBody = it },
-                        canPublish = canPublish,
-                        busy = busy,
-                        onPublish = {
-                            val id = selectedInstitutionId ?: return@AnnouncementsAdminTab
-                            scope.launch {
-                                busy = true
-                                error = null
-                                try {
-                                    repository.publishAnnouncement(session, id, announcementTitle, announcementBody)
-                                    announcementTitle = ""
-                                    announcementBody = ""
-                                    announcements = repository.loadAnnouncements(session, id)
-                                } catch (e: Exception) { error = e.message ?: "Could not publish announcement." }
-                                finally { busy = false }
-                            }
-                        }
-                    )
+                        )
+                    }
+                }
                 }
             }
         }
     }
-}
-
+    
+    
+            }
 @Composable
 private fun PeopleTab(
     members: List<AdminMember>,
