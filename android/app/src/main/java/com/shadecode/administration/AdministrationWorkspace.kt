@@ -59,7 +59,7 @@ fun AdministrationWorkspace(
     var selectedInstitutionId by remember { mutableStateOf(institutions.firstOrNull()?.institutionId) }
     val selectedInstitution = institutions.firstOrNull { it.institutionId == selectedInstitutionId }
     val canManage = selectedInstitution?.role == "administrator"
-    val canPublish = selectedInstitution?.role in listOf("administrator", "staff")
+    val canPublish = selectedInstitution?.role == "administrator" || selectedInstitution?.role == "staff"
 
     var members by remember { mutableStateOf<List<AdminMember>>(emptyList()) }
     var groups by remember { mutableStateOf<List<AdminGroup>>(emptyList()) }
@@ -83,7 +83,7 @@ fun AdministrationWorkspace(
         members = repository.loadMembers(session, institutionId)
         groups = repository.loadGroups(session, institutionId)
         announcements = repository.loadAnnouncements(session, institutionId)
-        if (selectedGroupId !in groups.map { it.id }) selectedGroupId = groups.firstOrNull()?.id
+        if (selectedGroupId == null || groups.none { it.id == selectedGroupId }) selectedGroupId = groups.firstOrNull()?.id
     }
 
     LaunchedEffect(session.userId, selectedInstitutionId) {
