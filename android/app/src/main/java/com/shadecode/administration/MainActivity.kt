@@ -1,4 +1,4 @@
-package com.shadecode.administration__
+package com.shadecode.administration
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
