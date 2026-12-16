@@ -50,7 +50,7 @@ class AdminDataRepository(context: Context) {
                 .put("p_name", name.trim())
                 .put("p_institution_type", type)
                 .put("p_country_code", if (countryCode.isBlank()) JSONObject.NULL else countryCode.trim().uppercase()),
-            BuildConfig.SUPABASE_PUBLISHABLE_KEY
+            session.accessToken
         )
         return JSONTokener(raw).nextValue().toString().trim('"')
     }
