@@ -51,6 +51,7 @@ private val MemberRoles = listOf("student", "teacher", "tutor", "parent", "guard
 fun AdministrationWorkspace(
     session: UserSession,
     institutions: List<InstitutionMembership>,
+    onInstitutionCreated: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -84,6 +85,12 @@ fun AdministrationWorkspace(
         groups = repository.loadGroups(session, institutionId)
         announcements = repository.loadAnnouncements(session, institutionId)
         if (selectedGroupId == null || groups.none { it.id == selectedGroupId }) selectedGroupId = groups.firstOrNull()?.id
+    }
+
+    LaunchedEffect(institutions) {
+        if (selectedInstitutionId == null && institutions.isNotEmpty()) {
+            selectedInstitutionId = institutions.first().institutionId
+        }
     }
 
     LaunchedEffect(session.userId, selectedInstitutionId) {
@@ -134,10 +141,51 @@ fun AdministrationWorkspace(
 
             if (error != null) Text(error!!, color = Color(0xFFB91C1C), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
             if (institutions.isEmpty()) {
-                EmptyAdminPanel(
-                    "No institution access yet",
-                    "Your account is signed in, but it has not been assigned an active school administrator or staff membership. A Shadecode platform administrator must provision your institution access. This app will not grant itself school-wide privileges."
+                Text("Set up your institution", color = AdminInk, fontWeight = FontWeight.Bold, fontSize = 23.sp)
+                Text(
+                    "Create the school or organisation you administer. Your verified account becomes its first administrator. No payment setup or hosting account is required.",
+                    color = AdminMuted, fontSize = 13.sp, lineHeight = 19.sp
                 )
+                OutlinedTextField(
+                    newInstitutionName,
+                    { newInstitutionName = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Institution name") },
+                    singleLine = true
+                )
+                Text("Institution type", color = AdminInk, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("school","college","university","polytechnic","training","vocational","tvet","organization").forEach { type ->
+                        FilterChip(selected = newInstitutionType == type, onClick = { newInstitutionType = type }, label = { Text(type) })
+                    }
+                }
+                OutlinedTextField(
+                    newInstitutionCountry,
+                    { newInstitutionCountry = it.uppercase().take(2) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Country code (ISO-2)") },
+                    singleLine = true
+                )
+                Text("Email verification is required. Each account can create one institution.", color = AdminMuted, fontSize = 12.sp)
+                Button(
+                    onClick = {
+                        scope.launch {
+                            busy = true
+                            error = null
+                            try {
+                                repository.createInstitution(session, newInstitutionName, newInstitutionType, newInstitutionCountry)
+                                newInstitutionName = ""
+                                onInstitutionCreated()
+                            } catch (e: Exception) {
+                                error = e.message ?: "Institution could not be created."
+                            } finally { busy = false }
+                        }
+                    },
+                    enabled = !busy && newInstitutionName.trim().length >= 2 && newInstitutionCountry.length == 2
+                ) {
+                    if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text("Create institution")
+                }
             } else {
                 TabRow(selectedTabIndex = tab, modifier = Modifier.padding(top = 12.dp)) {
                     listOf("People", "Groups", "Announcements").forEachIndexed { index, label ->
