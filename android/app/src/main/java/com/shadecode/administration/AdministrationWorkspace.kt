@@ -241,7 +241,7 @@ fun AdministrationWorkspace(
                             selectedGroupId = selectedGroupId,
                             onSelectGroup = { selectedGroupId = it },
                             groupMembers = groupMembers,
-                            institutionMembers = members.filter { it.status == "active" },
+                            institutionMembers = members.filter { it.status == "active" && it.role in setOf("student", "teacher", "tutor", "parent", "guardian", "administrator", "staff") },
                             groupName = groupName,
                             onGroupName = { groupName = it },
                             groupType = groupType,
@@ -440,7 +440,7 @@ private fun AnnouncementsAdminTab(
             Text("School-wide announcement", color = AdminInk, fontWeight = FontWeight.SemiBold)
             OutlinedTextField(title, onTitle, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), label = { Text("Title") }, singleLine = true)
             OutlinedTextField(body, onBody, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Message") }, minLines = 3)
-            Button(onClick = onPublish, enabled = !busy && title.isNotBlank() && body.isNotBlank(), modifier = Modifier.padding(top = 8.dp)) { Text("Publish to school") }
+            Button(onClick = onPublish, enabled = !busy && title.trim().length >= 3 && body.trim().isNotEmpty() && body.length <= 8000, modifier = Modifier.padding(top = 8.dp)) { Text("Publish to school") }
         }
         Text("Recent announcements", color = AdminInk, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         if (announcements.isEmpty()) EmptyAdminPanel("No announcements", "Published school-wide announcements will appear here.")
