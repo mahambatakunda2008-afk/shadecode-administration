@@ -42,7 +42,7 @@ class AdminDataRepository(context: Context) {
     private val api = SupabaseRepository(context.applicationContext)
 
 
-    suspend fun createInstitution(name: String, type: String, countryCode: String): String {
+    suspend fun createInstitution(session: UserSession, name: String, type: String, countryCode: String): String {
         val raw = api.http(
             "/rest/v1/rpc/create_school_institution",
             "POST",
