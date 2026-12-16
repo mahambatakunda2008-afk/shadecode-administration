@@ -109,6 +109,15 @@ private fun ProductApp() {
                 else -> AdministrationWorkspace(
                     session = session!!,
                     institutions = institutions,
+                    onInstitutionCreated = {
+                        val activeSession = session
+                        if (activeSession != null) {
+                            scope.launch {
+                                try { refreshMemberships(activeSession) }
+                                catch (e: Exception) { error = e.message ?: "Unable to load the new institution." }
+                            }
+                        }
+                    },
                     onSignOut = {
                         scope.launch {
                             busy = true
