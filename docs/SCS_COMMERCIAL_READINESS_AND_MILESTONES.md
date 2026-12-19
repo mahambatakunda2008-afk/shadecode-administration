@@ -165,3 +165,59 @@ The database foundation and RLS coverage for SCS are present. The immediate bloc
 5. Identify the intended parent/guardian workflow and implement/verify it before offering the pilot.
 6. Review the critical `leaderboard_profiles` security-definer view separately; do not silently alter Student leaderboard behavior.
 7. Prepare the school demonstration only after M1 verification.
+
+## Bootstrapped school sales and institutional visibility (2026-12-19)
+
+### Founding-school pilot terms
+- Offer a time-limited, no-cost pilot only after the end-to-end demo is verified.
+- Define the pilot duration, included modules, onboarding/training, support hours, school responsibilities, data ownership, export, deletion/return, incident reporting and review date in a written agreement.
+- No automatic paid rollover, hidden renewal, artificial data lock-in or withholding of school data. A paid continuation requires explicit written approval before the pilot ends.
+- Start with one school; expand toward three to five only when support capacity and reliability justify it.
+- Do not migrate real learner/parent records until lawful basis, parent/guardian consent where required, school authority, processor/controller roles and security controls have been agreed.
+
+### School buying process
+- Map the actual decision-makers for each school. Depending on school type, these may include the head, proprietor/trust/board, bursar, school development committee (SDC) or other parent governance structure.
+- Treat bursars as important operational stakeholders, not assume they are the sole buyer.
+- Validate the school's procurement and approval process directly. Do not assume every SDC can approve a technology levy or that a per-learner levy is automatically permitted.
+- First sales conversation is discovery: understand current communication channels, pain points, connectivity, safeguarding requirements, budget cycle and approval route.
+- Do not position SCS as a fee-collection or accounting platform. Fee information may be communicated, but fee processing/reconciliation is outside the current SCS offer.
+
+### Pilot-to-paid conversion
+- Review measured outcomes with the school before the pilot ends.
+- Discuss fixed school licence, per-learner or hybrid pricing only after discovering the school's budget and willingness to pay.
+- A paid agreement starts only after an explicit purchase decision and signed terms. The school can export its records and exit without penalty beyond agreed outstanding obligations.
+
+### Formalisation, tax and data protection
+- Shadecode is not yet incorporated. Do not claim it is a registered company, tax-cleared vendor or licensed data controller.
+- A Tax Clearance Certificate (ITF263) is issued by ZIMRA when the taxpayer's tax position and obligations are satisfactory. ZIMRA states that lack of valid clearance can result in 30% withholding tax on qualifying payments; this does not prove that every private or mission school is legally prohibited from contracting an unregistered vendor.
+- Government supplier registration is a separate process. The Ministry of Finance vendor-number guidance lists incorporation and tax-clearance documents and an annual registration process for entities supplying government. Confirm current fees and requirements before applying.
+- Before collecting or processing learner data, determine the applicable controller/processor registration and licensing obligations with POTRAZ. The Cyber and Data Protection Act and 2024 regulations require appropriate safeguards and written processor arrangements; children's information has additional parent/guardian consent and impact-assessment safeguards.
+- Formalisation is a commercial-readiness workstream, not a reason to misstate legal requirements or incur costs before a suitable contract opportunity exists. Obtain Zimbabwean legal/accounting guidance before registration and procurement commitments.
+
+### Institutional visibility and partnership pipeline
+Prioritise opportunities that provide direct product validation, school access, mentorship or credible funding. Treat visibility as a means to adoption, not an end in itself.
+
+1. POTRAZ AI for Impact Challenge / Innovation Drive: the 2026 AI4I call advertised possible post-challenge incubation funding of up to USD 80,000. The published 2026 intake is closed by the time of this review. The reported eligibility includes teams of 2–5 and applicants aged 18+; verify official terms and founder eligibility for any future intake. Do not budget against a grant before selection and signed award terms.
+2. Eight2Five / Old Mutual: the 2026 Value Creation Challenge application deadline was 3 May 2026 and is closed. Its published FAQ says unregistered startups may apply, provided they have a prototype/MVP, and describes eligibility as Zimbabwean citizens aged 18–40. Monitor the next intake; registration is not necessarily a prerequisite for applying.
+3. BOOST / Enactus Zimbabwe: relevant for youth entrepreneurship, university teams, mentorship and partnerships. Review the current opportunity listings and partnership route; participation is not guaranteed funding.
+4. University innovation ecosystems: investigate HIT technology transfer/commercialisation, MSU and GZU innovation support. Confirm actual programme intake, eligibility, location and whether the university will support an external founder.
+5. Education networks and NGOs: investigate Higherlife Foundation and relevant school-head associations for a specific, evidence-backed Student or SCS use case. Do not imply endorsement or access to their beneficiary schools without an agreement.
+6. Telcos and connectivity partners: defer zero-rating or bundled data requests until usage evidence, low-data measurements and a credible school/user distribution channel exist.
+
+### Immediate partnership/application preparation
+- [ ] Create a concise institutional profile describing Shadecode, its founders/team, products, current legal status and contact details.
+- [ ] Prepare a two-minute live product demonstration and a short evidence pack with verified screenshots, build status and test results.
+- [ ] Prepare a one-page SCS pilot proposal with transparent no-cost scope and exit/data-export terms.
+- [ ] Prepare a separate Shadecode Student impact brief: offline use, syllabus coverage, learner outcomes and measured data footprint.
+- [ ] Maintain a calendar of future POTRAZ, Eight2Five, BOOST/Enactus and university opportunities; check age, team-size, registration and geographic requirements before applying.
+- [ ] Do not pay application, membership or registration fees unless the opportunity and cost are verified and explicitly approved.
+
+## Revised commercial execution order
+
+1. Complete M1 technical demonstration and security tests.
+2. Prepare pilot agreement and discovery script.
+3. Identify one warm school introduction and validate its buying/approval process.
+4. Run one controlled pilot, with school consent and synthetic data until data safeguards are approved.
+5. Gather measured outcomes and seek permission for a case study.
+6. Formalise Shadecode and tax/vendor compliance when the first credible procurement path justifies it.
+7. Pursue institutional programmes in parallel where eligibility and deadlines fit; do not pause product delivery waiting for grants.
