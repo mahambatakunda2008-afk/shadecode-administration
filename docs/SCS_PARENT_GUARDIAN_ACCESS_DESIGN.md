@@ -21,7 +21,7 @@ The shared Supabase project already contains `public.platform_user_relationships
 
 The database migration history records `20260911112810_create_platform_relationships`.
 
-The relationship table is generic and has no `institution_id` column. Its subject/related direction, approval semantics and any existing consumers must be confirmed before it is reused for school access.
+The relationship table is generic and has no `institution_id` column. Its subject/related direction, approval semantics and any existing consumers must be confirmed before it is reused for school access. The group-membership role constraint also permits parent/guardian, and the current Administration role selector exposes those roles. The group-assignment RPC checks for a matching active institution membership but does not require an approved learner relationship.
 
 The current institution membership role set includes `parent` and `guardian`, but a role alone does not establish which learner the account represents.
 
@@ -29,7 +29,7 @@ Current SCS gaps:
 - No verified parent/guardian SCS screen in the native clients reviewed.
 - The current private conversation model is strictly teacher-to-learner.
 - Attendance reads are available to institution administrators/staff and assigned teachers/tutors, not parents or learners.
-- Announcement delivery snapshots institution/group members, not verified guardian-to-learner links.
+- Announcement delivery snapshots institution/group members, not verified guardian-to-learner links. A parent manually added to a group may therefore receive group announcements without a verified learner link.
 
 ## 3. Product decision
 
@@ -78,7 +78,7 @@ Never use a learner's public username alone as proof of parental authority. Avoi
 
 Initial scope recommendation:
 - School-wide announcements addressed to the guardian.
-- Class/group announcements for the linked learner, after link approval.
+- Class/group announcements for the linked learner, after link approval. Derive recipients from the verified guardian-to-learner link; do not grant general group membership just to deliver notices.
 - Published attendance for the linked learner only.
 - Teacher-to-parent/guardian communication, scoped to the linked learner and the teacher's authorised institution/group.
 - Academic results/progress only when a separate approved results workflow exists.
