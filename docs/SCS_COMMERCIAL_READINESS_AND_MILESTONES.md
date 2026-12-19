@@ -71,7 +71,7 @@ A source-code implementation is not proof of a working production workflow. No s
 - [x] Define the initial communication-focused commercial offer.
 - [x] Record the implementation state and outstanding proof requirements.
 - [ ] Review actual database migrations, RPC signatures and RLS policies against both clients.
-- [ ] Confirm build status from Android CI for both repositories.
+- [x] Confirm current Android CI build status for Administration and Teacher (2026-12-19); see the Build-first execution checkpoint below.
 
 ### M1 — Demonstrable school communication workflow
 - [ ] Create a controlled test institution with synthetic/test accounts.
@@ -221,3 +221,91 @@ Prioritise opportunities that provide direct product validation, school access, 
 5. Gather measured outcomes and seek permission for a case study.
 6. Formalise Shadecode and tax/vendor compliance when the first credible procurement path justifies it.
 7. Pursue institutional programmes in parallel where eligibility and deadlines fit; do not pause product delivery waiting for grants.
+
+
+## Build-first execution checkpoint (2026-12-19)
+
+### Priority decision
+
+Product construction and verification take priority over all external commercial activity. This section supersedes any earlier wording that suggests parallel prospecting, applications, institutional outreach or partnership work during the build phase.
+
+Until the build exit criteria below are met:
+- Do not contact schools, accelerators, universities, NGOs, telcos, funders or prospective partners.
+- Do not submit applications, request introductions, prepare sales campaigns or spend time chasing grants.
+- Do not treat the prospect list or partnership pipeline above as active work. It is parked reference material only.
+- Continue engineering, testing, security review, documentation and release preparation.
+- Do not claim pilot readiness, production readiness or partner interest.
+
+### Current CI evidence
+
+Verified against GitHub Actions on 2026-12-19:
+- Administration commit `aaf2427b72e74b71a395cb3b3d377a4709e57211e911d393d5b370056ccd4a24`: Android verification completed successfully. The `assemble` job passed debug APK assembly and artifact upload.
+- Teacher commit `63c1ab5abe850b0a6ec93743de58b7f0ed43b49e75d43bc6861c18143bb26abe`: Android verification completed successfully. The `assemble` job passed debug APK assembly and artifact upload.
+- Student commit `e07109d5dfe409d6dc88257b9b22f29f79f03d08`: CI completed successfully. Android App workflow was still running at the time of this checkpoint; Android unit tests had passed and instrumentation-test compilation was in progress.
+- Earlier Student commit `a51b2abe91d5f0e847992e2a18244517cbb07196`: Android App build and Android emulator smoke test completed successfully. This is historical evidence for that commit, not proof that the latest Student commit has completed its build.
+
+### Build exit criteria
+
+External outreach remains parked until all of the following are true:
+1. Administration and Teacher installable builds pass from their current source revisions.
+2. Student's current Android workflow completes, including instrumentation compilation, APK/AAB packaging and the configured emulator smoke test; any failure is fixed and rerun.
+3. The SCS test-fixture design is documented and uses synthetic identities only. No production records or real learner data are to be created as test fixtures.
+4. The database contract is mapped: tables, RPC signatures, role checks, RLS read/write policies, notification triggers and client call sites.
+5. Positive and negative role-boundary tests pass for institution membership, groups, announcements, attendance and private conversations.
+6. Parent/guardian access is explicitly designed and implemented. Do not infer that a learner account or teacher-learner conversation is a parent workflow.
+7. Announcement, attendance and private-message paths are verified end to end across the relevant native clients.
+8. Offline/poor-network behaviour, local draft handling, retry/sync behaviour and low-data expectations are tested and documented.
+9. Child-data protection, consent, data ownership, retention/deletion, backup/recovery, incident handling and offboarding controls are reviewed before any real school data is accepted.
+10. A repeatable demonstrator can be installed and run from a clean setup, with test data, a scripted walkthrough and evidence of the test results.
+
+### Engineering work order
+
+**B0 — Build and repository baseline**
+- [x] Confirm Administration Android verification on the latest documentation commit.
+- [x] Confirm Teacher Android verification on the latest documentation commit.
+- [ ] Confirm Student Android workflow completion on the latest documentation commit.
+- [ ] Record exact artifact names, package IDs, version codes and checksums for all three clients.
+- [ ] Confirm clean-install and upgrade paths for each client.
+
+**B1 — Contract and security audit**
+- [ ] Inventory every SCS table, migration, RPC, trigger, policy and relevant client call site.
+- [ ] Produce a role/action matrix for administrator, teacher, learner and parent/guardian.
+- [ ] Verify that all privileged RPCs validate `auth.uid()`, institution membership, active status, role and group membership as applicable.
+- [ ] Test denial cases, including cross-institution reads, unassigned-group access, non-participant conversation access and unauthorised writes.
+- [ ] Review the shared-project `leaderboard_profiles` SECURITY DEFINER view separately; do not change its semantics without checking Student dependencies.
+
+**B2 — Synthetic integration environment**
+- [ ] Document whether a separate Supabase project or isolated test environment is available and affordable.
+- [ ] Define synthetic administrator, teacher, learner and parent/guardian identities, with no real names, phone numbers or school records.
+- [ ] Define deterministic fixture creation and teardown scripts, including safe reruns and cleanup.
+- [ ] Obtain explicit approval of the target environment and fixture plan before creating accounts or records.
+- [ ] Never seed synthetic records into the live shared project merely because it is convenient.
+
+**B3 — End-to-end workflows**
+- [ ] Administrator creates an institution, staff and learner memberships, groups and group assignments.
+- [ ] Teacher sees only assigned groups and authorised learners.
+- [ ] Administrator and teacher publish announcements according to their permitted scope.
+- [ ] Learner receives and reads the correct announcement; unrelated learners cannot access it.
+- [ ] Teacher starts a private conversation; learner replies; both sides see correct read state.
+- [ ] Parent/guardian can access only the linked learner's approved notices, attendance and communication, subject to the agreed consent and authority model.
+- [ ] Teacher records, publishes and corrects attendance; authorised parent/guardian and learner visibility is verified.
+- [ ] Notifications, retries, offline drafts and reconnection are tested without duplicate or lost messages.
+
+**B4 — Release and demonstration**
+- [ ] Resolve all critical/high defects and document accepted lower-severity limitations.
+- [ ] Run clean build, automated tests, emulator smoke tests and installation checks.
+- [ ] Produce a repeatable demo script and capture evidence using synthetic data only.
+- [ ] Update all three repositories' milestone/status documents to match the verified state.
+- [ ] Only after the build exit criteria pass, revisit the parked school and institutional pipeline.
+
+### Documentation rule
+
+Every implementation session must update the relevant repository milestone record with:
+- Date and exact commit SHA.
+- What changed and why.
+- Tests executed and their actual results.
+- Build/artifact status.
+- Known defects, blockers and security implications.
+- Next concrete engineering task.
+
+Never mark a checkbox complete based only on code presence or an intended action. Mark it complete only when evidence exists. This build-first decision remains in force until explicitly changed.
