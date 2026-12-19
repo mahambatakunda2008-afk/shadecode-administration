@@ -150,7 +150,7 @@ Read-only verification found:
 - The current SCS tables contain zero rows across institutions, memberships, groups, announcements, attendance and teacher-learner conversations/messages. This confirms that no live school fixture exists yet and explains why end-to-end validation is blocked.
 - SCS RPCs are SECURITY DEFINER and executable by authenticated users, but the inspected implementations include explicit `auth.uid()` checks and role/participant validation. Keep these checks under review; the generic Supabase linter warning is not, by itself, proof of an authorization bypass.
 - Supabase security checks also report one critical SECURITY DEFINER view, `public.leaderboard_profiles`, plus a leaked-password-protection warning and SECURITY DEFINER RPC warnings. The leaderboard view is outside SCS scope but must be reviewed before declaring the shared project fully security-clean. Do not change it blindly because the Student leaderboard may rely on its current access semantics.
-- The newest Administration and Teacher Android CI runs triggered by the documentation updates are queued; successful historical runs exist from 2026-12-16. Do not mark the current commits build-verified until those runs complete.
+- Latest Administration and Teacher Android verification runs completed successfully on 2026-12-19, including debug APK assembly and upload. The latest Student CI check passed, while its Android App workflow was still in progress at the 2026-12-19 audit checkpoint. See `docs/SCS_TECHNICAL_AUDIT_2026-12-19.md` for exact commits and run links.
 
 ### Updated readiness decision
 
@@ -309,3 +309,20 @@ Every implementation session must update the relevant repository milestone recor
 - Next concrete engineering task.
 
 Never mark a checkbox complete based only on code presence or an intended action. Mark it complete only when evidence exists. This build-first decision remains in force until explicitly changed.
+
+
+## Read-only technical audit checkpoint (2026-12-19)
+
+The detailed audit is recorded in [SCS_TECHNICAL_AUDIT_2026-12-19.md](SCS_TECHNICAL_AUDIT_2026-12-19.md).
+
+Newly confirmed:
+- The core SCS schema and 13 SCS migrations are installed; all inspected SCS tables have RLS enabled.
+- The live core SCS institution, membership, group, announcement, attendance and private-conversation tables are empty. No end-to-end school workflow is proven.
+- A generic `platform_user_relationships` table already supports relationship types `parent` and `guardian`, with pending/active/revoked states. It currently has zero rows and only direct-party read access was found. No inspected SCS RPC integrates it into parent-facing workflows.
+- Parent/guardian access is not implemented for official attendance reads. The current attendance read RPC authorizes administrators/staff and assigned teachers/tutors only.
+- Current Student native SCS surfaces are learner announcements and teacher-message inbox/thread. No parent-specific SCS screen or workflow was found in the reviewed native source.
+- Administration and Teacher current Android verification passed on 2026-12-19. Student's current Android App workflow remained in progress at the audit checkpoint.
+
+Do not create a duplicate parent relationship table. First assess whether the existing generic relationship model can be safely extended with institution scope, verification, consent/authority, and revocation semantics. Do not deploy changes to the live shared database until an isolated test target and approved fixture plan exist.
+
+The build-first decision remains active. External outreach, funding applications and partnership work remain parked until the technical exit criteria are met.
