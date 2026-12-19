@@ -205,3 +205,12 @@ Required tests:
 ## 10. Change log
 
 - 2026-12-19: Initial read-only technical audit. Confirmed Administration and Teacher current Android verification passed; latest Student Android workflow remained in progress. Confirmed SCS schema/migrations/RLS are installed, core SCS tables are empty, generic parent/guardian relationship foundation exists but is not integrated into SCS client flows, and parent/learner attendance access is not implemented. No production data or schema changes were made.
+
+
+## Audit amendment — relationship table verification (2026-12-19)
+
+A follow-up read-only inspection confirmed that `public.platform_user_relationships` also has RLS enabled, has zero rows, and is associated with installed migration `20260911112810_create_platform_relationships`. Its allowed relationship types include parent and guardian; statuses are pending, active and revoked. The only inspected policy permits either directly related user to read that relationship row. This confirms that a generic relationship primitive exists, but does not establish school-specific guardian authority or parent-facing SCS access.
+
+The original migration file was not located in the current Student repository tree during this review. Its original semantics and all consumers must be recovered before reusing or altering the table.
+
+The proposed design is now documented in [SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md](SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md). It explicitly prohibits a production migration until the relationship direction, institution scope, verification/consent process and isolated test strategy are settled.
