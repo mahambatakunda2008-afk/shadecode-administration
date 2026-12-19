@@ -21,6 +21,8 @@ Open the android directory in Android Studio, or run gradle :app:assembleDebug f
 
 ## Status (2026-12-19)
 
+The canonical SCS delivery plan and live technical audit are maintained in [SCS milestones](docs/SCS_COMMERCIAL_READINESS_AND_MILESTONES.md) and [SCS technical audit](docs/SCS_TECHNICAL_AUDIT_2026-12-19.md). Administration and Teacher Android verification passed on 2026-12-19 with debug APK assembly and upload. This is build evidence, not end-to-end pilot readiness.
+
 Implemented in the current source:
 - Supabase sign-in/session foundation and institution membership discovery.
 - Institution creation.
