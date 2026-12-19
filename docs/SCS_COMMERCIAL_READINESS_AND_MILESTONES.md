@@ -331,3 +331,16 @@ The build-first decision remains active. External outreach, funding applications
 ### Parent/guardian design reference
 
 The proposed secure parent/guardian access model is documented in [SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md](SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md). This is a design proposal, not an implemented feature. It reuses the existing generic relationship foundation only after its original semantics and consumers are recovered. No production migration or real learner/guardian data is authorised by the design.
+
+
+### Additional integration blockers from source-level review
+
+The technical audit also confirmed:
+- Administration can add only existing Shadecode accounts. A secure invitation/activation path is still needed for schools to onboard users who do not already have accounts.
+- Parent/guardian roles are selectable for institution and group membership, but group membership is not proof of a verified relationship to a learner. Do not use group membership as a parent-access shortcut.
+- Saving attendance with `p_publish=false` can update records belonging to an already-published session while preserving its published status. The current RPC does not create a correction audit event or correction notification for that path.
+
+Add these to the M1/M2 build backlog:
+- [ ] Design and implement secure school invitations/account activation without exposing service-role credentials in native clients.
+- [ ] Replace generic parent group assignment with approved, learner-scoped guardian access.
+- [ ] Define explicit attendance correction, audit-history and notification semantics.
