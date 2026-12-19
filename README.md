@@ -31,9 +31,10 @@ Implemented in the current source:
 - School-wide announcement listing and publishing.
 
 Verification:
-- Android CI has successful completed runs from 2026-12-16.
-- A newer Android verification run for the 2026-12-19 documentation commit is queued; its result is not yet known.
-- Real institution/member/group test fixtures and end-to-end school workflows are not yet verified.
-- Do not claim production readiness or a successful current commit build until the queued workflow completes and the required integration tests pass.
+- Android verification passed on 2026-12-19 for the latest Administration commit; debug APK assembly and artifact upload succeeded.
+- Teacher verification also passed on 2026-12-19; see the master audit for the exact commit and run.
+- Student CI passed, but its latest Android App workflow was still running at the audit checkpoint.
+- Core SCS tables remain empty. Parent/guardian access and attendance visibility are not yet integrated end to end.
+- Do not claim production readiness from a successful assemble job alone.
 
-Next: verify database RPC/RLS contracts, create controlled synthetic school fixtures, and demonstrate announcement delivery and authorised access end to end.
+Next: complete the Student workflow, finish the role/RPC audit, design institution-scoped guardian access, then implement and test the full cross-client workflows in an isolated synthetic environment.
