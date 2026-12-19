@@ -138,3 +138,30 @@ Before outreach, verify each school's current contact details and identify the a
 4. Verify the complete announcement and teacher-learner communication paths.
 5. Close the parent-side and attendance visibility gaps.
 6. Prepare the school demonstration only after M1 verification.
+
+## Live Supabase integration review (2026-12-19)
+
+Project `shadecode-student` (`zczdtffwzkctkxwmvalb`) is `ACTIVE_HEALTHY` on PostgreSQL 17.6.
+
+Read-only verification found:
+- All current SCS tables inspected have RLS enabled: institution, institution membership, group, group membership, announcement, announcement recipient, attendance session/record, teacher-learner conversation/message tables.
+- Direct table policies are restrictive and role-scoped: users see their own memberships; group and institution reads require active membership; announcement reads are recipient-scoped; conversation/message reads are limited to the two participants; recipients can update only their own read state.
+- The required school migrations are installed in the project migration history, including announcement notifications, private teacher-learner conversations, institution administration, group roster access, and attendance sessions/records.
+- The current SCS tables contain zero rows across institutions, memberships, groups, announcements, attendance and teacher-learner conversations/messages. This confirms that no live school fixture exists yet and explains why end-to-end validation is blocked.
+- SCS RPCs are SECURITY DEFINER and executable by authenticated users, but the inspected implementations include explicit `auth.uid()` checks and role/participant validation. Keep these checks under review; the generic Supabase linter warning is not, by itself, proof of an authorization bypass.
+- Supabase security checks also report one critical SECURITY DEFINER view, `public.leaderboard_profiles`, plus a leaked-password-protection warning and SECURITY DEFINER RPC warnings. The leaderboard view is outside SCS scope but must be reviewed before declaring the shared project fully security-clean. Do not change it blindly because the Student leaderboard may rely on its current access semantics.
+- The newest Administration and Teacher Android CI runs triggered by the documentation updates are queued; successful historical runs exist from 2026-12-16. Do not mark the current commits build-verified until those runs complete.
+
+### Updated readiness decision
+
+The database foundation and RLS coverage for SCS are present. The immediate blocker is not missing schema: it is the absence of controlled test identities and institution/group records, followed by end-to-end workflow verification. Do not create test users or seed records in production without an explicit test-fixture plan and confirmation of the intended accounts.
+
+## Next execution sequence (revised)
+
+1. Prepare a synthetic test-fixture plan that identifies test administrator, teacher, learner and parent/guardian roles without using real student data.
+2. Resolve the current Android CI runs and address any failures.
+3. Provision an explicitly approved controlled test institution and role memberships.
+4. Run positive and negative authorization tests for institution/group roster, announcements, attendance and teacher-learner messaging.
+5. Identify the intended parent/guardian workflow and implement/verify it before offering the pilot.
+6. Review the critical `leaderboard_profiles` security-definer view separately; do not silently alter Student leaderboard behavior.
+7. Prepare the school demonstration only after M1 verification.
