@@ -214,3 +214,14 @@ A follow-up read-only inspection confirmed that `public.platform_user_relationsh
 The original migration file was not located in the current Student repository tree during this review. Its original semantics and all consumers must be recovered before reusing or altering the table.
 
 The proposed design is now documented in [SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md](SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md). It explicitly prohibits a production migration until the relationship direction, institution scope, verification/consent process and isolated test strategy are settled.
+
+
+## Audit amendment — group-role and announcement delivery nuance (2026-12-19)
+
+The live `platform_group_members.membership_role` constraint permits `parent` and `guardian` roles. The Administration workspace's role selector also exposes parent and guardian roles. The guarded `set_institution_group_member` RPC checks that the user has a matching active institution membership, but it does not require an approved learner relationship.
+
+The announcement publisher snapshots institution-wide recipients from all active institution memberships and group recipients from all active group memberships. The Student app reads announcements through the recipient table joined to the announcement row. Consequently, a parent/guardian manually added as an institution or group member may receive those announcements without a verified link to a specific learner. This may be acceptable for general school notices, but it is not a safe substitute for learner-specific parent access and must be considered in the final role model.
+
+The current `list_authorized_school_announcements` RPC authorizes institution administrators/staff for school-wide reads and assigned teachers/tutors for group reads. The Student client instead uses the recipient-scoped table query; its read-state update writes the matching in-app notification, and the database trigger synchronizes announcement read state.
+
+Required guardrail: do not grant parent/guardian group membership simply to create parent visibility. The future parent workflow must derive eligible class announcements from the verified institution-guardian-to-learner link and avoid granting roster or general group privileges.
