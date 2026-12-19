@@ -326,3 +326,8 @@ Newly confirmed:
 Do not create a duplicate parent relationship table. First assess whether the existing generic relationship model can be safely extended with institution scope, verification, consent/authority, and revocation semantics. Do not deploy changes to the live shared database until an isolated test target and approved fixture plan exist.
 
 The build-first decision remains active. External outreach, funding applications and partnership work remain parked until the technical exit criteria are met.
+
+
+### Parent/guardian design reference
+
+The proposed secure parent/guardian access model is documented in [SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md](SCS_PARENT_GUARDIAN_ACCESS_DESIGN.md). This is a design proposal, not an implemented feature. It reuses the existing generic relationship foundation only after its original semantics and consumers are recovered. No production migration or real learner/guardian data is authorised by the design.
