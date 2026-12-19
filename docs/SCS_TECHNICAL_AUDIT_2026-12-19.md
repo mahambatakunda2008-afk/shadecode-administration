@@ -225,3 +225,28 @@ The announcement publisher snapshots institution-wide recipients from all active
 The current `list_authorized_school_announcements` RPC authorizes institution administrators/staff for school-wide reads and assigned teachers/tutors for group reads. The Student client instead uses the recipient-scoped table query; its read-state update writes the matching in-app notification, and the database trigger synchronizes announcement read state.
 
 Required guardrail: do not grant parent/guardian group membership simply to create parent visibility. The future parent workflow must derive eligible class announcements from the verified institution-guardian-to-learner link and avoid granting roster or general group privileges.
+
+
+## Audit amendment — onboarding and attendance corrections (2026-12-19)
+
+### Existing-account-only member onboarding
+
+The Administration People screen explicitly offers “Add an existing Shadecode account”. It searches the existing Auth user directory and then calls `set_institution_member`. There is no invite-by-email or account-provisioning flow in the reviewed Administration source.
+
+Implication: a school cannot currently onboard a staff member, teacher, parent or learner who has not already created a Shadecode account. The product needs a secure invitation/activation path or a clearly documented account-creation prerequisite before a real school can be onboarded. Never expose the Supabase service-role key in the Android client; invitation creation must use a trusted server-side path with authorisation and abuse controls.
+
+### Parent/guardian group membership
+
+The database permits parent/guardian group roles. The Administration UI filters active members to include parent and guardian and allows them to be added to a selected group. The server validates matching institution membership but does not validate a guardian-to-learner link. Do not use this capability as a shortcut for parent visibility. Parent-facing class announcements must be derived from approved guardian links, not unrestricted class membership.
+
+### Attendance correction semantics
+
+The current `save_school_attendance` RPC updates existing attendance records on conflict. When `p_publish=false` is used against an already-published session, the function preserves the session's published status while still updating its records. It does not create a correction audit event or send a correction notification in that path.
+
+Before pilot use, decide and implement explicit correction semantics:
+- distinguish an unpublished draft from an edit to a published record;
+- record who changed each published attendance item, when and why;
+- decide whether corrections require re-publication or an explicit correction action;
+- notify only the affected learner and approved guardian when policy requires it;
+- preserve the original value in an auditable history where appropriate;
+- ensure parents never see internal notes or unpublished drafts.
