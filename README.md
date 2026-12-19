@@ -11,6 +11,7 @@ Administration workspace: institution setup, staff and learner enrolment, member
 - Shadecode Student remains a separate learner application.
 - Database RLS and validated RPCs enforce access. Client-side role checks are never the security boundary.
 - SCS is the shared communication capability, not a fourth client or duplicate database.
+- The canonical SCS commercial-readiness and delivery plan is in [docs/SCS_COMMERCIAL_READINESS_AND_MILESTONES.md](docs/SCS_COMMERCIAL_READINESS_AND_MILESTONES.md).
 
 ## Security
 Never commit service-role keys, secret API keys, FCM service accounts, signing keys or private credentials. Supply the Supabase publishable key through SUPABASE_PUBLISHABLE_KEY.
@@ -18,8 +19,19 @@ Never commit service-role keys, secret API keys, FCM service accounts, signing k
 ## Build
 Open the android directory in Android Studio, or run gradle :app:assembleDebug from that directory. Java 17 and Gradle 8.13 are used.
 
-## Status
+## Status (2026-12-19)
 
-Secure sign-in and encrypted Android session persistence are implemented. The app discovers active school memberships and only exposes the administrator/staff entry point. Institution setup, enrolment, class management and reporting workflows are the next milestone.
+Implemented in the current source:
+- Supabase sign-in/session foundation and institution membership discovery.
+- Institution creation.
+- Institution member listing, directory search and role assignment.
+- Group creation, group-member listing and membership assignment.
+- School-wide announcement listing and publishing.
 
-The native foundation is committed. Android CI is responsible for build verification; no successful compile is claimed until the workflow completes.
+Verification:
+- Android CI has successful completed runs from 2026-12-16.
+- A newer Android verification run for the 2026-12-19 documentation commit is queued; its result is not yet known.
+- Real institution/member/group test fixtures and end-to-end school workflows are not yet verified.
+- Do not claim production readiness or a successful current commit build until the queued workflow completes and the required integration tests pass.
+
+Next: verify database RPC/RLS contracts, create controlled synthetic school fixtures, and demonstrate announcement delivery and authorised access end to end.
